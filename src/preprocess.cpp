@@ -169,7 +169,7 @@ void Preprocess::avia_handler(const livox_ros_driver::CustomMsg::ConstPtr &msg)
 
       uint pos_conf = (msg->points[i].tag & POS_CONF) >> 0;
       uint int_conf = (msg->points[i].tag & INT_CONF) >> 2;
-      uint ret_num = (msg->points[i].tag & 0x30) >> 4;
+      uint ret_num = (msg->points[i].tag & RETURN_N) >> 4;
 
       if((msg->points[i].line < N_SCANS) && (ret_num > 0))
 #else
@@ -184,6 +184,7 @@ void Preprocess::avia_handler(const livox_ros_driver::CustomMsg::ConstPtr &msg)
           pl_full[i].z = msg->points[i].z;
           pl_full[i].intensity = msg->points[i].reflectivity;
           pl_full[i].curvature = msg->points[i].offset_time / float(1000000); // use curvature as time of each laser points, curvature unit: ms
+          // Reuse normal fields for Livox tag metadata: return, spatial noise, intensity noise.
           pl_full[i].normal_x = ret_num;
           pl_full[i].normal_y = pos_conf;
           pl_full[i].normal_z = int_conf;

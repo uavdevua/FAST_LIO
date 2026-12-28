@@ -27,6 +27,9 @@ mapping:
     b_gyr_cov: 0.01
     fov_degree:    77
     det_range:     50.0
+    slam_max_return_id: 1             # include stored Livox returns <= this id; 1: first return, 3: all returns
+    slam_spatial_noise_levels: []     # Livox tag bits 1-0: 0 normal, 1 high-noise, 2 moderate-noise, 3 low-noise
+    slam_intensity_noise_levels: []   # Livox tag bits 3-2: 0 normal, 1 high-noise, 2 moderate-noise, 3 reserved
     extrinsic_est_en:  false      # true: enable the online estimation of IMU-LiDAR extrinsic
     extrinsic_T: [ 0.04165, 0.02326, -0.0284 ]
     extrinsic_R: [ 1, 0, 0,

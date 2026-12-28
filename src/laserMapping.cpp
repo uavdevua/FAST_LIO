@@ -119,6 +119,8 @@ vector<BoxPointType> cub_needrm;
 vector<PointVector>  Nearest_Points; 
 vector<double>       extrinT(3, 0.0);
 vector<double>       extrinR(9, 0.0);
+vector<int>          slam_spatial_noise_levels;
+vector<int>          slam_intensity_noise_levels;
 deque<double>                     time_buffer;
 deque<PointCloudXYZI::Ptr>        lidar_buffer;
 deque<sensor_msgs::Imu::ConstPtr> imu_buffer;
@@ -257,10 +259,28 @@ void points_cache_collect()
     // for (int i = 0; i < points_history.size(); i++) _featsArray->push_back(points_history[i]);
 }
 
+int slam_max_return_id = 1;
+
+inline bool tag_level_allowed(const vector<int> &allowed_levels, int level)
+{
+    if (allowed_levels.empty()) return true;
+
+    for (int allowed_level : allowed_levels)
+    {
+        if (allowed_level == level) return true;
+    }
+    return false;
+}
+
 inline bool use_point_for_slam(const PointType &point)
 {
     int return_id = static_cast<int>(point.normal_x + 0.5f);
-    return return_id <= 1;
+    int spatial_noise_level = static_cast<int>(point.normal_y + 0.5f);
+    int intensity_noise_level = static_cast<int>(point.normal_z + 0.5f);
+
+    return return_id <= slam_max_return_id &&
+           tag_level_allowed(slam_spatial_noise_levels, spatial_noise_level) &&
+           tag_level_allowed(slam_intensity_noise_levels, intensity_noise_level);
 }
 
 BoxPointType LocalMap_Points;
@@ -555,6 +575,7 @@ void publish_frame_world(const ros::Publisher & pubLaserCloudFull)
         laserCloudmsg.header.stamp = ros::Time().fromSec(lidar_end_time);
         laserCloudmsg.header.frame_id = "camera_init";
         pubLaserCloudFull.publish(laserCloudmsg);
+
         publish_count -= PUBFRAME_PERIOD;
     }
 
@@ -888,6 +909,9 @@ int main(int argc, char** argv)
     nh.param<double>("mapping/acc_cov",acc_cov,0.1);
     nh.param<double>("mapping/b_gyr_cov",b_gyr_cov,0.0001);
     nh.param<double>("mapping/b_acc_cov",b_acc_cov,0.0001);
+    nh.param<int>("mapping/slam_max_return_id", slam_max_return_id, 1);
+    nh.param<vector<int>>("mapping/slam_spatial_noise_levels", slam_spatial_noise_levels, vector<int>());
+    nh.param<vector<int>>("mapping/slam_intensity_noise_levels", slam_intensity_noise_levels, vector<int>());
     nh.param<double>("preprocess/blind", p_pre->blind, 0.01);
     nh.param<int>("preprocess/lidar_type", lidar_type, AVIA);
     nh.param<int>("preprocess/scan_line", p_pre->N_SCANS, 16);
@@ -1024,7 +1048,7 @@ int main(int argc, char** argv)
             }
             if (feats_slam_undistort->empty())
             {
-                ROS_WARN("No first-return point, skip this scan!\n");
+                ROS_WARN("No point passed SLAM return/noise filters, skip this scan!\n");
                 continue;
             }
 
