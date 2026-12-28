@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <style>
+      .bg { fill: #07111f; }
+      .panel { fill: #0d1b2d; stroke: #203a59; stroke-width: 2; }
+      .title { fill: #f4f7fb; font-family: Inter, DejaVu Sans, Arial, sans-serif; font-size: 38px; font-weight: 700; }
+      .subtitle { fill: #b8c7d9; font-family: Inter, DejaVu Sans, Arial, sans-serif; font-size: 21px; }
+      .label { fill: #e8eef7; font-family: Inter, DejaVu Sans, Arial, sans-serif; font-size: 22px; font-weight: 650; }
+      .small { fill: #bdcad9; font-family: Inter, DejaVu Sans, Arial, sans-serif; font-size: 17px; }
+      .tiny { fill: #a9b8c9; font-family: Inter, DejaVu Sans, Arial, sans-serif; font-size: 14px; }
+      .formula { fill: #ffffff; font-family: JetBrains Mono, DejaVu Sans Mono, monospace; font-size: 19px; }
+      .cube { fill: rgba(255, 77, 79, 0.06); stroke: #ff5c63; stroke-width: 4; }
+      .cube-edge { stroke: #ff5c63; stroke-width: 3; stroke-dasharray: 10 8; fill: none; }
+      .map-grid { stroke: #56d6ff; stroke-width: 1; opacity: 0.45; }
+      .surf-grid { stroke: #ffd166; stroke-width: 1.5; opacity: 0.65; }
+      .arrow { stroke: #e8eef7; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+      .thin-arrow { stroke: #9fb4cc; stroke-width: 2; fill: none; marker-end: url(#arrow-soft); }
+      .path { stroke: #47d16c; stroke-width: 5; fill: none; stroke-linecap: round; }
+      .scan-ray { stroke: #8fd3ff; stroke-width: 1; opacity: 0.5; }
+      .scan-pt { fill: #7df9ff; opacity: 0.75; }
+      .down-pt { fill: #ffd166; stroke: #3f2c00; stroke-width: 1; }
+      .map-pt { fill: #6bdcff; opacity: 0.85; }
+      .lidar { fill: #ffbf3f; stroke: #fff4c8; stroke-width: 3; }
+      .accent-red { fill: #ff5c63; }
+      .accent-blue { fill: #56d6ff; }
+      .accent-yellow { fill: #ffd166; }
+      .accent-green { fill: #47d16c; }
+    </style>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#e8eef7"/>
+    </marker>
+    <marker id="arrow-soft" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L8,3 z" fill="#9fb4cc"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1600" height="1000"/>
+
+  <text x="70" y="78" class="title">FAST-LIO: cube_side_length, filter_size_map, filter_size_surf</text>
+  <text x="72" y="116" class="subtitle">Три різні масштаби: область локальної карти, розрідження карти, розрідження поточного скану перед matching</text>
+
+  <rect x="60" y="160" width="930" height="760" rx="16" class="panel"/>
+  <rect x="1030" y="160" width="510" height="760" rx="16" class="panel"/>
+
+  <!-- Main local map cube -->
+  <rect x="155" y="250" width="640" height="520" class="cube"/>
+  <path d="M155 250 L235 185 L875 185 L795 250" class="cube-edge"/>
+  <path d="M795 250 L875 185 L875 705 L795 770" class="cube-edge"/>
+  <line x1="235" y1="185" x2="235" y2="705" class="cube-edge"/>
+  <line x1="235" y1="705" x2="155" y2="770" class="cube-edge"/>
+  <line x1="235" y1="705" x2="875" y2="705" class="cube-edge"/>
+
+  <text x="172" y="232" class="label"><tspan class="accent-red">cube_side_length</tspan> — розмір локального куба карти</text>
+  <text x="172" y="258" class="small">FAST-LIO тримає активну ikd-tree карту навколо поточної пози в цьому кубі</text>
+
+  <!-- cube dimension arrow -->
+  <line x1="155" y1="820" x2="795" y2="820" class="arrow"/>
+  <line x1="155" y1="795" x2="155" y2="845" stroke="#e8eef7" stroke-width="2"/>
+  <line x1="795" y1="795" x2="795" y2="845" stroke="#e8eef7" stroke-width="2"/>
+  <text x="356" y="855" class="formula">cube_side_length, м</text>
+
+  <!-- Map grid inside cube -->
+  <g>
+    <rect x="300" y="335" width="270" height="220" fill="rgba(86,214,255,0.08)" stroke="#56d6ff" stroke-width="3"/>
+    <line x1="330" y1="335" x2="330" y2="555" class="map-grid"/>
+    <line x1="360" y1="335" x2="360" y2="555" class="map-grid"/>
+    <line x1="390" y1="335" x2="390" y2="555" class="map-grid"/>
+    <line x1="420" y1="335" x2="420" y2="555" class="map-grid"/>
+    <line x1="450" y1="335" x2="450" y2="555" class="map-grid"/>
+    <line x1="480" y1="335" x2="480" y2="555" class="map-grid"/>
+    <line x1="510" y1="335" x2="510" y2="555" class="map-grid"/>
+    <line x1="540" y1="335" x2="540" y2="555" class="map-grid"/>
+    <line x1="300" y1="365" x2="570" y2="365" class="map-grid"/>
+    <line x1="300" y1="395" x2="570" y2="395" class="map-grid"/>
+    <line x1="300" y1="425" x2="570" y2="425" class="map-grid"/>
+    <line x1="300" y1="455" x2="570" y2="455" class="map-grid"/>
+    <line x1="300" y1="485" x2="570" y2="485" class="map-grid"/>
+    <line x1="300" y1="515" x2="570" y2="515" class="map-grid"/>
+    <line x1="300" y1="545" x2="570" y2="545" class="map-grid"/>
+    <circle cx="318" cy="350" r="3" class="map-pt"/>
+    <circle cx="374" cy="376" r="3" class="map-pt"/>
+    <circle cx="456" cy="408" r="3" class="map-pt"/>
+    <circle cx="530" cy="438" r="3" class="map-pt"/>
+    <circle cx="493" cy="492" r="3" class="map-pt"/>
+    <circle cx="345" cy="523" r="3" class="map-pt"/>
+    <circle cx="552" cy="532" r="3" class="map-pt"/>
+  </g>
+  <text x="595" y="380" class="label"><tspan class="accent-blue">filter_size_map</tspan></text>
+  <text x="595" y="408" class="small">voxel для точок, які</text>
+  <text x="595" y="432" class="small">додаються у карту</text>
+  <text x="595" y="463" class="formula">більше → карта грубіша</text>
+  <text x="595" y="490" class="formula">менше → карта щільніша</text>
+  <path d="M585 430 C560 435, 548 445, 535 462" class="thin-arrow"/>
+
+  <!-- Scan fan -->
+  <path d="M480 640 C560 555, 690 510, 820 505" class="path"/>
+  <circle cx="480" cy="640" r="15" class="lidar"/>
+  <line x1="480" y1="640" x2="385" y2="470" class="scan-ray"/>
+  <line x1="480" y1="640" x2="430" y2="430" class="scan-ray"/>
+  <line x1="480" y1="640" x2="500" y2="420" class="scan-ray"/>
+  <line x1="480" y1="640" x2="590" y2="450" class="scan-ray"/>
+  <line x1="480" y1="640" x2="680" y2="505" class="scan-ray"/>
+  <line x1="480" y1="640" x2="735" y2="585" class="scan-ray"/>
+  <line x1="480" y1="640" x2="725" y2="670" class="scan-ray"/>
+  <circle cx="385" cy="470" r="2.6" class="scan-pt"/>
+  <circle cx="430" cy="430" r="2.6" class="scan-pt"/>
+  <circle cx="500" cy="420" r="2.6" class="scan-pt"/>
+  <circle cx="590" cy="450" r="2.6" class="scan-pt"/>
+  <circle cx="680" cy="505" r="2.6" class="scan-pt"/>
+  <circle cx="735" cy="585" r="2.6" class="scan-pt"/>
+  <circle cx="725" cy="670" r="2.6" class="scan-pt"/>
+  <text x="515" y="674" class="small">поточний скан LiDAR</text>
+
+  <!-- Surf voxel inset -->
+  <g transform="translate(665 590)">
+    <rect x="0" y="0" width="150" height="120" fill="rgba(255,209,102,0.08)" stroke="#ffd166" stroke-width="3"/>
+    <line x1="30" y1="0" x2="30" y2="120" class="surf-grid"/>
+    <line x1="60" y1="0" x2="60" y2="120" class="surf-grid"/>
+    <line x1="90" y1="0" x2="90" y2="120" class="surf-grid"/>
+    <line x1="120" y1="0" x2="120" y2="120" class="surf-grid"/>
+    <line x1="0" y1="30" x2="150" y2="30" class="surf-grid"/>
+    <line x1="0" y1="60" x2="150" y2="60" class="surf-grid"/>
+    <line x1="0" y1="90" x2="150" y2="90" class="surf-grid"/>
+    <circle cx="16" cy="18" r="4" class="down-pt"/>
+    <circle cx="46" cy="43" r="4" class="down-pt"/>
+    <circle cx="86" cy="68" r="4" class="down-pt"/>
+    <circle cx="128" cy="96" r="4" class="down-pt"/>
+  </g>
+  <text x="660" y="565" class="label"><tspan class="accent-yellow">filter_size_surf</tspan></text>
+  <text x="660" y="735" class="small">voxel downsample поточного scan</text>
+  <text x="660" y="760" class="small">перед пошуком площин у карті</text>
+  <path d="M650 690 C605 683, 560 666, 505 644" class="thin-arrow"/>
+
+  <!-- Relationship sidebar -->
+  <text x="1075" y="220" class="label">Як вони співвідносяться</text>
+
+  <rect x="1080" y="260" width="410" height="112" rx="12" fill="#111f33" stroke="#ff5c63" stroke-width="2"/>
+  <text x="1105" y="300" class="label"><tspan class="accent-red">cube_side_length</tspan></text>
+  <text x="1105" y="330" class="small">велика область локальної карти</text>
+  <text x="1105" y="354" class="formula">типово: десятки / сотні метрів</text>
+
+  <rect x="1080" y="405" width="410" height="128" rx="12" fill="#111f33" stroke="#56d6ff" stroke-width="2"/>
+  <text x="1105" y="445" class="label"><tspan class="accent-blue">filter_size_map</tspan></text>
+  <text x="1105" y="475" class="small">розмір комірки, з якою карта</text>
+  <text x="1105" y="499" class="small">зберігає нові точки в ikd-tree</text>
+  <text x="1105" y="523" class="formula">типово: 0.5–1.5 м</text>
+
+  <rect x="1080" y="565" width="410" height="128" rx="12" fill="#111f33" stroke="#ffd166" stroke-width="2"/>
+  <text x="1105" y="605" class="label"><tspan class="accent-yellow">filter_size_surf</tspan></text>
+  <text x="1105" y="635" class="small">розмір комірки downsample</text>
+  <text x="1105" y="659" class="small">для поточного скану</text>
+  <text x="1105" y="683" class="formula">типово: близько filter_size_map</text>
+
+  <rect x="1080" y="735" width="410" height="130" rx="12" fill="#0b1728" stroke="#334c6b" stroke-width="2"/>
+  <text x="1105" y="775" class="label">Практичне правило</text>
+  <text x="1105" y="806" class="formula">cube_side_length ≫ filter_size_map</text>
+  <text x="1105" y="836" class="formula">filter_size_surf ≈ filter_size_map</text>
+  <text x="1105" y="861" class="small">для дерев часто стабільніше 0.8–1.2 м</text>
+
+  <!-- Bottom comparison scale -->
+  <text x="70" y="950" class="small">Менші voxel-и дають більше деталей, але більше шуму в листі/гілках. Більші voxel-и прибирають дрібний шум і можуть стабілізувати зворотний прохід.</text>
+</svg>
