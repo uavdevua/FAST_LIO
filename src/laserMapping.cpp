@@ -561,7 +561,7 @@ void save_pcd_with_return_id(const string &file_path, const PointCloudXYZI &clou
     pcd_writer.writeBinary(file_path, save_cloud);
 }
 
-void publish_frame_world(const ros::Publisher & pubLaserCloudFull)
+void publish_frame_world(const ros::Publisher & pubLaserCloudFull, const ros::Publisher & pubLaserCloudFull_local)
 {
     if(scan_pub_en)
     {
@@ -581,6 +581,12 @@ void publish_frame_world(const ros::Publisher & pubLaserCloudFull)
         laserCloudmsg.header.stamp = ros::Time().fromSec(lidar_end_time);
         laserCloudmsg.header.frame_id = "camera_init";
         pubLaserCloudFull.publish(laserCloudmsg);
+
+        sensor_msgs::PointCloud2 laserCloudmsgLocal;
+        pcl::toROSMsg(*laserCloudFullRes, laserCloudmsgLocal);
+        laserCloudmsgLocal.header.stamp = ros::Time().fromSec(lidar_end_time);
+        laserCloudmsgLocal.header.frame_id = "camera_init";
+        pubLaserCloudFull_local.publish(laserCloudmsgLocal);
 
         publish_count -= PUBFRAME_PERIOD;
     }
@@ -988,6 +994,8 @@ int main(int argc, char** argv)
     ros::Subscriber sub_imu = nh.subscribe(imu_topic, 200000, imu_cbk);
     ros::Publisher pubLaserCloudFull = nh.advertise<sensor_msgs::PointCloud2>
             ("/cloud_registered", 100000);
+    ros::Publisher pubLaserCloudFull_Local = nh.advertise<sensor_msgs::PointCloud2>
+            ("/cloud_registered_local", 100000);
     ros::Publisher pubLaserCloudFull_body = nh.advertise<sensor_msgs::PointCloud2>
             ("/cloud_registered_body", 100000);
     ros::Publisher pubLaserCloudReturn1 = nh.advertise<sensor_msgs::PointCloud2>
@@ -1142,7 +1150,7 @@ int main(int argc, char** argv)
             
             /******* Publish points *******/
             if (path_en)                         publish_path(pubPath);
-            if (scan_pub_en || pcd_save_en)      publish_frame_world(pubLaserCloudFull);
+            if (scan_pub_en || pcd_save_en)      publish_frame_world(pubLaserCloudFull, pubLaserCloudFull_Local);
             if (scan_pub_en && return_clouds_pub_en) publish_return_clouds_world(pubLaserCloudReturn1, pubLaserCloudReturn2, pubLaserCloudReturn3);
             if (scan_pub_en && scan_body_pub_en) publish_frame_body(pubLaserCloudFull_body);
             // publish_effect_world(pubLaserCloudEffect);
