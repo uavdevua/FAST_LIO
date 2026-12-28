@@ -72,6 +72,8 @@ struct EIGEN_ALIGN16 PointXYZIReturn
     PCL_ADD_POINT4D;
     float intensity;
     float return_id;
+    float spatial_noise_level;
+    float intensity_noise_level;
     EIGEN_MAKE_ALIGNED_OPERATOR_NEW
 };
 
@@ -81,6 +83,8 @@ POINT_CLOUD_REGISTER_POINT_STRUCT(PointXYZIReturn,
     (float, z, z)
     (float, intensity, intensity)
     (float, return_id, return_id)
+    (float, spatial_noise_level, spatial_noise_level)
+    (float, intensity_noise_level, intensity_noise_level)
 )
 
 /*** Time Log Variables ***/
@@ -548,6 +552,8 @@ void save_pcd_with_return_id(const string &file_path, const PointCloudXYZI &clou
         dst.z = src.z;
         dst.intensity = src.intensity;
         dst.return_id = src.normal_x;
+        dst.spatial_noise_level = src.normal_y;
+        dst.intensity_noise_level = src.normal_z;
         save_cloud.push_back(dst);
     }
 
